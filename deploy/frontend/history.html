@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>History &amp; Compare — AlloyForge</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body data-page="history.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap section">
+      <div class="page-head">
+        <h1>History &amp; compare</h1>
+        <p>Your recent predictions, stored locally in your browser. Select two or more to compare side by side.</p>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="clearAllBtn">Clear all history</button>
+        <button class="btn btn-ghost btn-sm" id="exportCsvBtn">Export CSV</button>
+      </div>
+
+      <div id="compareBox"></div>
+      <div id="historyList"></div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+"use strict";
+(function() {
+  const listBox = $("#historyList");
+  const compareBox = $("#compareBox");
+  const selected = new Set();
+
+  function render() {
+    const hist = histLoad();
+    if (!hist.length) {
+      listBox.innerHTML = `<div class="card"><div class="result-empty"><div>No predictions yet. Make one on the <a href="index.html">Predictor</a> page.</div></div></div>`;
+      compareBox.innerHTML = "";
+      return;
+    }
+    listBox.innerHTML = hist.map(h => {
+      const p = h.prediction || {};
+      const preds = p.predictions || [];
+      const date = new Date(h.ts).toLocaleString();
+      const valsHTML = preds.map(pr =>
+        `<span>${pr.label}: <b>${fmt(pr.value, pr.unit)} ${pr.unit}</b></span>`
+      ).join("");
+      return `
+        <div class="hist-item">
+          <input type="checkbox" class="chk" data-id="${h.id}" ${selected.has(h.id) ? "checked" : ""} />
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px">${date} · Cluster ${p.cluster ?? "?"}</div>
+            <div class="hist-vals">${valsHTML}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-del="${h.id}">Delete</button>
+        </div>`;
+    }).join("");
+
+    $$(".chk", listBox).forEach(chk => {
+      chk.addEventListener("change", () => {
+        if (chk.checked) selected.add(chk.dataset.id);
+        else selected.delete(chk.dataset.id);
+        renderCompare();
+      });
+    });
+    $$("[data-del]", listBox).forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.del;
+        histSave(histLoad().filter(h => h.id !== id));
+        selected.delete(id);
+        render();
+      });
+    });
+    renderCompare();
+  }
+
+  function renderCompare() {
+    const hist = histLoad();
+    const chosen = hist.filter(h => selected.has(h.id));
+    if (chosen.length < 2) {
+      compareBox.innerHTML = chosen.length === 1
+        ? `<div class="card" style="margin-bottom:20px"><p class="sub" style="margin:0">Select one more prediction to compare.</p></div>`
+        : "";
+      return;
+    }
+    const targets = ["yield_strength", "tensile_strength", "elongation"];
+    const labels = {yield_strength:"Yield (MPa)", tensile_strength:"Tensile (MPa)", elongation:"Elongation (%)"};
+    const cards = chosen.map((h,idx) => {
+      const p = h.prediction || {};
+      const rows = targets.map(t => {
+        const pr = (p.predictions||[]).find(x => x.key === t);
+        return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--text-muted);font-size:12.5px">${labels[t]}</span>
+          <b style="font-variant-numeric:tabular-nums">${pr ? fmt(pr.value,pr.unit) : "—"}</b></div>`;
+      }).join("");
+      return `<div class="card"><h3>Prediction ${idx+1}</h3>
+        <p class="sub" style="margin-bottom:12px">Cluster ${p.cluster ?? "?"} · ${new Date(h.ts).toLocaleDateString()}</p>
+        ${rows}</div>`;
+    }).join("");
+    compareBox.innerHTML = `<div class="cmp-grid" style="margin-bottom:24px">${cards}</div>`;
+  }
+
+  $("#clearAllBtn").addEventListener("click", () => {
+    if (confirm("Clear all prediction history?")) { histClear(); selected.clear(); render(); }
+  });
+
+  $("#exportCsvBtn").addEventListener("click", () => {
+    const hist = histLoad();
+    if (!hist.length) return;
+    const cols = ["timestamp","cluster",...FEATURES.map(f=>f.key),"yield_strength","tensile_strength","elongation"];
+    const rows = hist.map(h => {
+      const p = h.prediction || {}, c = h.composition || {};
+      const get = k => { const pr = (p.predictions||[]).find(x=>x.key===k); return pr ? pr.value : ""; };
+      return [new Date(h.ts).toISOString(), p.cluster ?? "",
+        ...FEATURES.map(f => c[f.key] ?? ""),
+        get("yield_strength"), get("tensile_strength"), get("elongation")].join(",");
+    });
+    const csv = [cols.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], {type:"text/csv"}), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "alloyforge-history.csv"; a.click(); URL.revokeObjectURL(url);
+  });
+
+  document.addEventListener("DOMContentLoaded", render);
+  render();
+})();
+  </script>
+</body>
+</html>

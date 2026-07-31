@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About — AlloyForge</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body data-page="about.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap section">
+      <div class="page-head">
+        <h1>About AlloyForge</h1>
+        <p>A machine-learning tool for predicting ultra-high-strength steel mechanical properties from elemental composition.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h2>Dataset</h2>
+          <p>312 validated ultra-high-strength steel samples spanning yield strengths from 1006 to 2510 MPa. Each sample records 14 alloying elements (Fe, C, Mn, Si, Cr, Ni, Mo, V, N, Nb, Co, W, Al, Ti) and 3 mechanical properties (yield strength, tensile strength, elongation).</p>
+        </div>
+
+        <div class="card">
+          <div class="step-num">2</div>
+          <h2>Clustering</h2>
+          <p>K-Means (k=5) partitions the dataset into specialized clusters based on composition similarity. Each cluster represents a distinct alloy family with characteristic microstructure and property relationships.</p>
+        </div>
+
+        <div class="card">
+          <div class="step-num">3</div>
+          <h2>Model selection</h2>
+          <p>NSGA-II genetic optimization selects the best regression algorithm for each cluster and target. The algorithm explores a candidate pool (Ridge, SVR, AdaBoost, ExtraTrees, XGBoost, Huber, SGD) and converges on the Pareto-optimal model balancing accuracy and complexity.</p>
+        </div>
+
+        <div class="card">
+          <div class="step-num">4</div>
+          <h2>Validation</h2>
+          <p>All reported metrics are cross-validated (5-fold CV) to measure honest out-of-sample performance. In-sample R² overestimates; CV R² is what matters. The overall CV R² ranges from 0.84 (elongation) to 0.93 (tensile strength).</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Why cluster-wise models?</h2>
+        <p>Steel mechanical properties are governed by competing mechanisms (solid-solution strengthening, precipitation hardening, grain refinement) that vary nonlinearly across composition space. A single global model struggles with this heterogeneity.</p>
+        <p style="margin-top:12px">Cluster-wise models decompose the problem: each specialist learns one alloy family's dominant mechanism. An 18Ni maraging steel (cluster 2: Ni-Co-Mo dominated, fine intermetallic precipitates) and a 9Cr ferritic steel (cluster 0: Cr-Mo-V tempered martensite) follow different structure-property relationships. Training separate models per cluster captures this physics.</p>
+        <p style="margin-top:12px">The trade-off: smaller per-cluster sample sizes (20–103 samples) increase variance for rare families. Cross-validated metrics expose this honestly—cluster 0 elongation R² is 0.26 (wide scatter, small n=96), while cluster 1 tensile R² is 0.89 (tight fit, n=103).</p>
+      </div>
+
+      <div class="card">
+        <h2>Limitations</h2>
+        <p><b>Interpolation only.</b> Predictions are reliable only within the training dataset's composition and property ranges. Extrapolation to novel alloy systems (e.g., high-entropy alloys, aluminum-rich steels) is not validated.</p>
+        <p style="margin-top:12px"><b>No processing history.</b> The model sees only composition, not heat treatment, forming path, or grain size. Two samples with identical composition but different tempering temperatures will get the same prediction, which may underestimate real property variation.</p>
+        <p style="margin-top:12px"><b>Small clusters.</b> Clusters 3 (n=28) and 4 (n=20) have limited data. Their CV R² is lower and predictions should be treated as rough estimates, not design guarantees.</p>
+        <p style="margin-top:12px"><b>No uncertainty quantification.</b> Confidence scores are based on cluster-level CV R², not per-prediction intervals. A prediction near the cluster boundary or far from training data may have higher real error than the reported metric suggests.</p>
+      </div>
+
+      <div class="card">
+        <h2>Technology stack</h2>
+        <ul style="list-style:disc;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:1.7">
+          <li><b>Training:</b> Python · scikit-learn 1.6 · Jupyter</li>
+          <li><b>Optimization:</b> NSGA-II genetic algorithm (DEAP framework)</li>
+          <li><b>Backend:</b> FastAPI · uvicorn · Pydantic validation</li>
+          <li><b>Frontend:</b> Vanilla HTML/CSS/JS · no build step · localStorage persistence</li>
+          <li><b>Model bundle:</b> joblib serialization · 15 fitted regressors · 4 transformers</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+</body>
+</html>

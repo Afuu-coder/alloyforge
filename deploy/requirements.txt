@@ -1,0 +1,14 @@
+# Pinned to the exact versions the model bundle was created with.
+# joblib/pickle model bundles are sensitive to scikit-learn & numpy versions —
+# loading with a different sklearn may warn or fail. Keep these in sync with
+# the environment that produced deploy/steel_model_bundle.joblib.
+fastapi==0.136.3
+uvicorn[standard]==0.48.0
+pydantic==2.13.3
+joblib==1.5.3
+scikit-learn==1.6.1
+numpy==2.3.3
+pandas==2.3.2
+xgboost==2.1.4
+lightgbm==4.7.0
+catboost==1.2.10

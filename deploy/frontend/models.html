@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>How it works — AlloyForge</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body data-page="models.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap section">
+      <div class="page-head">
+        <h1>How it works</h1>
+        <p>A two-stage cluster-wise prediction pipeline: route your composition to the specialist cluster, then predict all three mechanical properties with cluster-trained models.</p>
+      </div>
+
+      <div class="card">
+        <h2>Two-stage pipeline</h2>
+        <p class="sub">Cluster assignment → Property prediction</p>
+        <div class="pipe">
+          <div class="pipe-row">
+            <div class="pipe-step">
+              <div class="st">Stage 1: Cluster routing</div>
+              <b>MinMaxScaler</b>
+              <p>Normalize 14 elements to [0,1]</p>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="st">Clustering</div>
+              <b>KMeans (k=5)</b>
+              <p>Assign to nearest specialist cluster</p>
+            </div>
+          </div>
+          <div class="pipe-row">
+            <div class="pipe-step">
+              <div class="st">Stage 2: Preprocessing</div>
+              <b>SimpleImputer + StandardScaler</b>
+              <p>Median fill, z-score normalization</p>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step">
+              <div class="st">Prediction</div>
+              <b>3 cluster-specialist regressors</b>
+              <p>Yield · Tensile · Elongation</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cluster specialists</h2>
+        <p class="sub">5 clusters, each with 3 property-specific models selected by NSGA-II genetic optimization</p>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Cluster</th>
+              <th>Samples</th>
+              <th>Yield strength</th>
+              <th>Tensile strength</th>
+              <th>Elongation</th>
+              <th class="num">CV R² (avg)</th>
+            </tr>
+          </thead>
+          <tbody id="clusterTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+"use strict";
+(async function() {
+  try {
+    const metrics = await apiGet("/api/metrics");
+    const sizes = metrics.cluster_sizes || {};
+    const cv = metrics.per_cluster_cv || {};
+    const models = metrics.selected_model_names || {};
+
+    const tbody = $("#clusterTable");
+    for (let c = 0; c < 5; c++) {
+      const row = document.createElement("tr");
+      const clModels = models[c] || {};
+      const clCV = cv[c] || {};
+      const r2Vals = ["yield strength", "tensile strength", "elongation"].map(t => {
+        const r2 = clCV[t]?.r2_mean;
+        return r2 != null ? r2 : null;
+      });
+      const avgR2 = r2Vals.every(v => v != null) ? (r2Vals.reduce((a,b)=>a+b,0)/3) : null;
+      row.innerHTML = `
+        <td><span class="pill">Cluster ${c}</span></td>
+        <td>${sizes[c] || "—"}</td>
+        <td><span class="pill">${clModels["yield strength"] || "—"}</span></td>
+        <td><span class="pill">${clModels["tensile strength"] || "—"}</span></td>
+        <td><span class="pill">${clModels["elongation"] || "—"}</span></td>
+        <td class="num">${avgR2 != null ? pct(avgR2) : "—"}</td>
+      `;
+      tbody.appendChild(row);
+    }
+  } catch(e) {
+    console.warn("Failed to load metrics:", e);
+  }
+})();
+  </script>
+</body>
+</html>

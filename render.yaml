@@ -1,0 +1,26 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# Deploys the AlloyForge FastAPI backend (API + model bundle) as a Docker
+# web service. The static frontend is deployed separately to Vercel and points
+# at this service's URL via window.API_BASE (see deploy/frontend/assets/config.js).
+#
+# To deploy: push this repo to GitHub, then in the Render dashboard choose
+# "New +" → "Blueprint" and select the repo. Render reads this file.
+
+services:
+  - type: web
+    name: alloyforge-api
+    runtime: docker
+    plan: starter            # 512 MB RAM; the ~24 MB bundle + sklearn fits. "free" also works but sleeps.
+    region: oregon           # change to your nearest region (frankfurt, singapore, ohio, virginia)
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: ./deploy  # build context = deploy/ so COPY paths resolve
+    healthCheckPath: /health
+    autoDeploy: true         # redeploy on push to the connected branch
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: MODEL_BUNDLE_PATH
+        value: /app/steel_model_bundle.joblib
+      - key: PYTHONUNBUFFERED
+        value: "1"

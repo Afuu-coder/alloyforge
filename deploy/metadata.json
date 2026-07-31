@@ -1,0 +1,72 @@
+{
+  "feature_names_display": [
+    "Fe",
+    "c",
+    "mn",
+    "si",
+    "cr",
+    "ni",
+    "mo",
+    "v",
+    "n",
+    "nb",
+    "co",
+    "w",
+    "al",
+    "ti"
+  ],
+  "feature_order": [
+    "fe",
+    "c",
+    "mn",
+    "si",
+    "cr",
+    "ni",
+    "mo",
+    "v",
+    "n",
+    "nb",
+    "co",
+    "w",
+    "al",
+    "ti"
+  ],
+  "target_names": [
+    "yield strength",
+    "tensile strength",
+    "elongation"
+  ],
+  "n_clusters": 5,
+  "selected_model_names": {
+    "0": {
+      "yield strength": "AdaBoostRegressor",
+      "tensile strength": "AdaBoostRegressor",
+      "elongation": "AdaBoostRegressor"
+    },
+    "1": {
+      "yield strength": "ExtraTreesRegressor",
+      "tensile strength": "ExtraTreesRegressor",
+      "elongation": "ExtraTreesRegressor"
+    },
+    "2": {
+      "yield strength": "HuberRegressor",
+      "tensile strength": "HuberRegressor",
+      "elongation": "HuberRegressor"
+    },
+    "3": {
+      "yield strength": "XGBRegressor",
+      "tensile strength": "XGBRegressor",
+      "elongation": "XGBRegressor"
+    },
+    "4": {
+      "yield strength": "SGDRegressor",
+      "tensile strength": "SGDRegressor",
+      "elongation": "SGDRegressor"
+    }
+  },
+  "sklearn_version": "1.6.1",
+  "inference_pipeline": {
+    "cluster_assignment": "raw -> MinMaxScaler -> KMeans.predict",
+    "prediction": "raw -> median impute -> StandardScaler -> model.predict"
+  }
+}

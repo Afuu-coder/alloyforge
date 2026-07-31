@@ -1,0 +1,28 @@
+# Vercel hosts ONLY the static frontend (deploy/frontend, via outputDirectory
+# in vercel.json). Everything below is backend/training weight Vercel never
+# needs — excluding it keeps uploads small and fast.
+
+# Backend / model (lives on Render, not Vercel)
+deploy/steel_model_bundle.joblib
+deploy/app.py
+deploy/predict.py
+deploy/build_model.py
+deploy/Dockerfile
+deploy/.dockerignore
+deploy/requirements.txt
+deploy/*.json
+deploy/__pycache__/
+deploy/_*.py
+deploy/_*.log
+deploy/_*.err
+
+# Training notebook + all research artifacts at repo root
+*.ipynb
+*.png
+*.pdf
+*.csv
+*.xlsx
+*.log
+catboost_info/
+Global_SHAP_Results/
+nsga2_cluster_predictions/

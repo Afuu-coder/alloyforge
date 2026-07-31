@@ -1,0 +1,586 @@
+{
+  "per_cluster_insample": {
+    "0": {
+      "yield strength": {
+        "r2": 0.82,
+        "mae": 44.78,
+        "rmse": 55.05,
+        "n": 96
+      },
+      "tensile strength": {
+        "r2": 0.9053,
+        "mae": 46.91,
+        "rmse": 59.64,
+        "n": 96
+      },
+      "elongation": {
+        "r2": 0.8188,
+        "mae": 1.43,
+        "rmse": 1.68,
+        "n": 95
+      }
+    },
+    "1": {
+      "yield strength": {
+        "r2": 1.0,
+        "mae": 0.0,
+        "rmse": 0.0,
+        "n": 103
+      },
+      "tensile strength": {
+        "r2": 1.0,
+        "mae": 0.0,
+        "rmse": 0.0,
+        "n": 103
+      },
+      "elongation": {
+        "r2": 1.0,
+        "mae": 0.0,
+        "rmse": 0.0,
+        "n": 99
+      }
+    },
+    "2": {
+      "yield strength": {
+        "r2": 0.8516,
+        "mae": 118.51,
+        "rmse": 181.27,
+        "n": 65
+      },
+      "tensile strength": {
+        "r2": 0.8634,
+        "mae": 112.77,
+        "rmse": 167.24,
+        "n": 65
+      },
+      "elongation": {
+        "r2": 0.6244,
+        "mae": 2.46,
+        "rmse": 3.85,
+        "n": 61
+      }
+    },
+    "3": {
+      "yield strength": {
+        "r2": 1.0,
+        "mae": 0.41,
+        "rmse": 0.53,
+        "n": 28
+      },
+      "tensile strength": {
+        "r2": 1.0,
+        "mae": 0.33,
+        "rmse": 0.42,
+        "n": 28
+      },
+      "elongation": {
+        "r2": 1.0,
+        "mae": 0.02,
+        "rmse": 0.02,
+        "n": 28
+      }
+    },
+    "4": {
+      "yield strength": {
+        "r2": 0.4278,
+        "mae": 104.98,
+        "rmse": 128.24,
+        "n": 20
+      },
+      "tensile strength": {
+        "r2": 0.597,
+        "mae": 94.87,
+        "rmse": 122.61,
+        "n": 20
+      },
+      "elongation": {
+        "r2": 0.6806,
+        "mae": 1.56,
+        "rmse": 1.95,
+        "n": 20
+      }
+    }
+  },
+  "per_cluster_cv": {
+    "0": {
+      "yield strength": {
+        "r2_mean": 0.3827,
+        "r2_std": 0.2046,
+        "mae_mean": 74.1,
+        "n_folds": 5
+      },
+      "tensile strength": {
+        "r2_mean": 0.6282,
+        "r2_std": 0.1188,
+        "mae_mean": 79.89,
+        "n_folds": 5
+      },
+      "elongation": {
+        "r2_mean": 0.2581,
+        "r2_std": 0.2024,
+        "mae_mean": 2.37,
+        "n_folds": 5
+      }
+    },
+    "1": {
+      "yield strength": {
+        "r2_mean": 0.8379,
+        "r2_std": 0.0935,
+        "mae_mean": 44.19,
+        "n_folds": 5
+      },
+      "tensile strength": {
+        "r2_mean": 0.8428,
+        "r2_std": 0.0782,
+        "mae_mean": 45.45,
+        "n_folds": 5
+      },
+      "elongation": {
+        "r2_mean": 0.2638,
+        "r2_std": 0.2446,
+        "mae_mean": 1.71,
+        "n_folds": 5
+      }
+    },
+    "2": {
+      "yield strength": {
+        "r2_mean": 0.7153,
+        "r2_std": 0.2262,
+        "mae_mean": 151.95,
+        "n_folds": 5
+      },
+      "tensile strength": {
+        "r2_mean": 0.7217,
+        "r2_std": 0.2085,
+        "mae_mean": 148.67,
+        "n_folds": 5
+      },
+      "elongation": {
+        "r2_mean": 0.2109,
+        "r2_std": 0.1872,
+        "mae_mean": 3.74,
+        "n_folds": 5
+      }
+    },
+    "3": {
+      "yield strength": {
+        "r2_mean": -0.7071,
+        "r2_std": 2.5192,
+        "mae_mean": 124.71,
+        "n_folds": 5
+      },
+      "tensile strength": {
+        "r2_mean": -0.056,
+        "r2_std": 1.2221,
+        "mae_mean": 148.03,
+        "n_folds": 5
+      },
+      "elongation": {
+        "r2_mean": -0.1108,
+        "r2_std": 0.6501,
+        "mae_mean": 2.65,
+        "n_folds": 5
+      }
+    },
+    "4": {
+      "yield strength": {
+        "r2_mean": -2.8141,
+        "r2_std": 2.3309,
+        "mae_mean": 184.22,
+        "n_folds": 3
+      },
+      "tensile strength": {
+        "r2_mean": -7.5607,
+        "r2_std": 8.2975,
+        "mae_mean": 184.24,
+        "n_folds": 3
+      },
+      "elongation": {
+        "r2_mean": -1.7887,
+        "r2_std": 1.4885,
+        "mae_mean": 3.13,
+        "n_folds": 3
+      }
+    }
+  },
+  "overall_insample": {
+    "yield strength": {
+      "r2": 0.9028,
+      "mae": 45.24,
+      "rmse": 93.98
+    },
+    "tensile strength": {
+      "r2": 0.9341,
+      "mae": 44.04,
+      "rmse": 88.8
+    },
+    "elongation": {
+      "r2": 0.8408,
+      "mae": 1.05,
+      "rmse": 2.03
+    }
+  },
+  "overall_cv": {
+    "yield strength": {
+      "r2_mean": 0.9015,
+      "r2_std": 0.0367
+    },
+    "tensile strength": {
+      "r2_mean": 0.9347,
+      "r2_std": 0.022
+    },
+    "elongation": {
+      "r2_mean": 0.8379,
+      "r2_std": 0.0669
+    }
+  },
+  "feature_importances": {
+    "0": {
+      "yield strength": [
+        {
+          "feature": "c",
+          "importance": 0.417
+        },
+        {
+          "feature": "si",
+          "importance": 0.2832
+        },
+        {
+          "feature": "mo",
+          "importance": 0.2011
+        },
+        {
+          "feature": "cr",
+          "importance": 0.0942
+        },
+        {
+          "feature": "co",
+          "importance": 0.0392
+        }
+      ],
+      "tensile strength": [
+        {
+          "feature": "mo",
+          "importance": 0.3903
+        },
+        {
+          "feature": "c",
+          "importance": 0.1551
+        },
+        {
+          "feature": "co",
+          "importance": 0.1164
+        },
+        {
+          "feature": "v",
+          "importance": 0.114
+        },
+        {
+          "feature": "si",
+          "importance": 0.0895
+        }
+      ],
+      "elongation": [
+        {
+          "feature": "ni",
+          "importance": 0.5995
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.2054
+        },
+        {
+          "feature": "mo",
+          "importance": 0.1199
+        },
+        {
+          "feature": "cr",
+          "importance": 0.1135
+        },
+        {
+          "feature": "c",
+          "importance": 0.0587
+        }
+      ]
+    },
+    "1": {
+      "yield strength": [
+        {
+          "feature": "al",
+          "importance": 0.9784
+        },
+        {
+          "feature": "co",
+          "importance": 0.2509
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.0666
+        },
+        {
+          "feature": "ti",
+          "importance": 0.0657
+        },
+        {
+          "feature": "mo",
+          "importance": 0.0338
+        }
+      ],
+      "tensile strength": [
+        {
+          "feature": "al",
+          "importance": 0.9406
+        },
+        {
+          "feature": "co",
+          "importance": 0.2322
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.089
+        },
+        {
+          "feature": "ti",
+          "importance": 0.0543
+        },
+        {
+          "feature": "mo",
+          "importance": 0.0289
+        }
+      ],
+      "elongation": [
+        {
+          "feature": "al",
+          "importance": 0.4384
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.2445
+        },
+        {
+          "feature": "ti",
+          "importance": 0.1889
+        },
+        {
+          "feature": "w",
+          "importance": 0.1
+        },
+        {
+          "feature": "si",
+          "importance": 0.0838
+        }
+      ]
+    },
+    "2": {
+      "yield strength": [
+        {
+          "feature": "ti",
+          "importance": 0.8089
+        },
+        {
+          "feature": "c",
+          "importance": 0.6626
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.5387
+        },
+        {
+          "feature": "si",
+          "importance": 0.2795
+        },
+        {
+          "feature": "ni",
+          "importance": 0.0941
+        }
+      ],
+      "tensile strength": [
+        {
+          "feature": "c",
+          "importance": 0.9678
+        },
+        {
+          "feature": "ti",
+          "importance": 0.7334
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.621
+        },
+        {
+          "feature": "si",
+          "importance": 0.3119
+        },
+        {
+          "feature": "ni",
+          "importance": 0.0823
+        }
+      ],
+      "elongation": [
+        {
+          "feature": "si",
+          "importance": 0.3707
+        },
+        {
+          "feature": "co",
+          "importance": 0.2682
+        },
+        {
+          "feature": "c",
+          "importance": 0.2499
+        },
+        {
+          "feature": "cr",
+          "importance": 0.2278
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.1222
+        }
+      ]
+    },
+    "3": {
+      "yield strength": [
+        {
+          "feature": "ti",
+          "importance": 0.6212
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.1463
+        },
+        {
+          "feature": "ni",
+          "importance": 0.0587
+        },
+        {
+          "feature": "al",
+          "importance": 0.0551
+        },
+        {
+          "feature": "mo",
+          "importance": 0.0341
+        }
+      ],
+      "tensile strength": [
+        {
+          "feature": "ti",
+          "importance": 0.3783
+        },
+        {
+          "feature": "Fe",
+          "importance": 0.3368
+        },
+        {
+          "feature": "al",
+          "importance": 0.0556
+        },
+        {
+          "feature": "ni",
+          "importance": 0.0246
+        },
+        {
+          "feature": "mn",
+          "importance": 0.0228
+        }
+      ],
+      "elongation": [
+        {
+          "feature": "Fe",
+          "importance": 0.2194
+        },
+        {
+          "feature": "si",
+          "importance": 0.2095
+        },
+        {
+          "feature": "ti",
+          "importance": 0.096
+        },
+        {
+          "feature": "al",
+          "importance": 0.0905
+        },
+        {
+          "feature": "c",
+          "importance": 0.0822
+        }
+      ]
+    },
+    "4": {
+      "yield strength": [
+        {
+          "feature": "c",
+          "importance": 0.8104
+        },
+        {
+          "feature": "cr",
+          "importance": 0.4771
+        },
+        {
+          "feature": "v",
+          "importance": 0.252
+        },
+        {
+          "feature": "co",
+          "importance": 0.2182
+        },
+        {
+          "feature": "nb",
+          "importance": 0.1856
+        }
+      ],
+      "tensile strength": [
+        {
+          "feature": "c",
+          "importance": 1.068
+        },
+        {
+          "feature": "cr",
+          "importance": 0.2473
+        },
+        {
+          "feature": "v",
+          "importance": 0.2254
+        },
+        {
+          "feature": "co",
+          "importance": 0.2149
+        },
+        {
+          "feature": "mo",
+          "importance": 0.1092
+        }
+      ],
+      "elongation": [
+        {
+          "feature": "w",
+          "importance": 0.3543
+        },
+        {
+          "feature": "mo",
+          "importance": 0.3013
+        },
+        {
+          "feature": "cr",
+          "importance": 0.258
+        },
+        {
+          "feature": "ni",
+          "importance": 0.1034
+        },
+        {
+          "feature": "co",
+          "importance": 0.0769
+        }
+      ]
+    }
+  },
+  "cluster_sizes": {
+    "0": 96,
+    "1": 103,
+    "2": 65,
+    "3": 28,
+    "4": 20
+  }
+}

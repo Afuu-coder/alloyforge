@@ -1,0 +1,56 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ---- Logs & local run artifacts ----
+*.log
+deploy/_e2e_server.log
+deploy/_server.log
+deploy/_server.err
+deploy/_gen_aux.py
+deploy/scratchpad_export_cell.py
+scratchpad_export_cell.py
+nbconvert_*.log
+pip_install.log
+catboost_info/
+
+# ---- Env / secrets ----
+.env
+deploy/.env
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Node / Vercel (frontend has no build step, but just in case) ----
+node_modules/
+.vercel/
+
+# ============================================================
+# LEAN REPO: research/training artifacts are kept local, not committed.
+# Only the deployable app (deploy/) + model bundle + configs ship.
+# Regenerate these by running model_nsg_final.ipynb locally.
+# ============================================================
+*.png
+*.pdf
+*.xlsx
+*.ipynb
+# root-level dataset & result CSVs (the app reads JSON, not these)
+/steel_strength.csv
+/*.csv
+Global_SHAP_Results/
+nsga2_cluster_predictions/
+model_nsg_final_executed.ipynb
+
+# ============================================================
+# IMPORTANT: the trained model bundle MUST be committed — Render
+# builds the API image from it and it is required at startup.
+# It is ~24 MB (well under GitHub's 100 MB limit; no Git LFS needed).
+# The rule below force-keeps it even if a broad pattern above matched.
+# ============================================================
+!deploy/steel_model_bundle.joblib

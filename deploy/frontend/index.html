@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AlloyForge — Steel property predictor</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body data-page="index.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap hero">
+      <p class="eyebrow">ML-POWERED STEEL DESIGN</p>
+      <h1>Design <span class="grad">ultra-high-strength</span> steel in seconds</h1>
+      <p class="lead">AlloyForge predicts mechanical properties—yield strength, tensile strength, and elongation—from 14 alloying elements. Built on 312 validated samples and 5 specialist cluster models.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#predictor">Predict properties</a>
+        <a class="btn btn-ghost" href="models.html">How it works</a>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat"><div class="v">312</div><div class="k">Training samples</div></div>
+        <div class="stat"><div class="v">5</div><div class="k">Specialist clusters</div></div>
+        <div class="stat"><div class="v">0.84–0.94</div><div class="k">Cross-val R²</div></div>
+        <div class="stat"><div class="v">15</div><div class="k">Tuned models</div></div>
+      </div>
+    </div>
+
+    <section id="predictor" class="section">
+      <div class="wrap">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Composition</h2>
+            <p class="sub">Alloying elements (wt%)</p>
+
+            <div class="presets">
+              <button class="preset" data-sample="0">9Cr–1Mo</button>
+              <button class="preset" data-sample="1">18Ni–300</button>
+              <button class="preset" data-sample="2">304 stainless</button>
+              <button class="preset" data-sample="3">M50 tool</button>
+              <button class="preset" data-sample="4">4340 alloy</button>
+              <button class="preset" data-sample="5">A-286 super</button>
+            </div>
+
+            <form id="inputForm">
+              <div class="grid-inputs" id="inputGrid"></div>
+              <div class="actions">
+                <button type="submit" class="btn btn-primary" id="predictBtn">
+                  <span>Predict</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="clearBtn">Clear</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="exportBtn" disabled>Export JSON</button>
+              </div>
+            </form>
+            <div id="errorBox"></div>
+          </div>
+
+          <div class="card">
+            <h2>Predicted properties</h2>
+            <p class="sub">Cluster-specialized predictions</p>
+            <div id="resultBox">
+              <div class="result-empty">
+                <svg width="48" height="48" fill="currentColor"><path d="M24 2C11.85 2 2 11.85 2 24s9.85 22 22 22 22-9.85 22-22S36.15 2 24 2zm0 40c-9.94 0-18-8.06-18-18S14.06 6 24 6s18 8.06 18 18-8.06 18-18 18zm-2-28h4v12h-4V14zm0 16h4v4h-4v-4z"/></svg>
+                <div>Enter composition to see predictions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+"use strict";
+(async function() {
+  let samples = [], ranges = null, targetRanges = {}, clusterSizes = null, lastPred = null;
+
+  const RESULT_EMPTY = `<div class="result-empty"><svg width="48" height="48" fill="currentColor"><path d="M24 2C11.85 2 2 11.85 2 24s9.85 22 22 22 22-9.85 22-22S36.15 2 24 2zm0 40c-9.94 0-18-8.06-18-18S14.06 6 24 6s18 8.06 18 18-8.06 18-18 18zm-2-28h4v12h-4V14zm0 16h4v4h-4v-4z"/></svg><div>Enter composition to see predictions</div></div>`;
+
+  // load auxiliary data
+  try {
+    [samples, ranges] = await Promise.all([apiGet("/api/samples"), apiGet("/api/ranges")]);
+    targetRanges = ranges?.target_ranges || {};
+    try { clusterSizes = (await apiGet("/api/metrics"))?.cluster_sizes || null; } catch(_) {}
+  } catch(e) { console.warn("preload failed:", e); }
+
+  // build 14 input fields — each with a drag slider synced to a number box
+  const grid = $("#inputGrid");
+  const featRanges = ranges?.feature_ranges || {};
+  FEATURES.forEach(f => {
+    const r = featRanges[f.key] || { min: 0, max: 100, mean: 0 };
+    // slider spans the observed range with a little headroom; step scales to range
+    const sMin = 0;
+    const sMax = +(r.max * 1.1).toFixed(2);
+    const step = sMax <= 1 ? 0.001 : sMax <= 10 ? 0.01 : 0.1;
+    const div = document.createElement("div");
+    div.className = "field";
+    div.innerHTML = `
+      <label>
+        <span class="el">${f.symbol}</span> ${f.name}
+        <span class="rng">${fmt(r.min,"")}–${fmt(r.max,"")}</span>
+      </label>
+      <div class="field-row">
+        <input class="slider" type="range" min="${sMin}" max="${sMax}" step="${step}"
+               value="0" data-for="${f.key}" aria-label="${f.name} slider" />
+        <input class="numbox" type="number" step="any" name="${f.key}"
+               data-min="${r.min}" data-max="${r.max}" placeholder="0" />
+      </div>`;
+    grid.appendChild(div);
+  });
+
+  // two-way sync: dragging slider updates number box, typing updates slider.
+  function syncSliderFromBox(box) {
+    const sld = form.querySelector(`.slider[data-for="${box.name}"]`);
+    if (!sld) return;
+    const v = parseFloat(box.value);
+    if (!isNaN(v)) sld.value = Math.min(parseFloat(sld.max), Math.max(parseFloat(sld.min), v));
+  }
+  grid.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.classList.contains("slider")) {
+      const box = form.querySelector(`.numbox[name="${t.dataset.for}"]`);
+      if (box) { box.value = t.value; box.classList.remove("invalid"); markOOR(box); }
+    } else if (t.classList.contains("numbox")) {
+      syncSliderFromBox(t);
+      markOOR(t);
+    }
+  });
+
+  // live out-of-range highlight (amber) as the user drags/types
+  function markOOR(box) {
+    const min = parseFloat(box.dataset.min), max = parseFloat(box.dataset.max);
+    const v = parseFloat(box.value);
+    box.classList.toggle("oor", !isNaN(v) && v !== 0 && (v < min || v > max));
+  }
+
+  const form = $("#inputForm"), predictBtn = $("#predictBtn"), clearBtn = $("#clearBtn"),
+    exportBtn = $("#exportBtn"), errBox = $("#errorBox"), resBox = $("#resultBox");
+  const inputs = $$("input[type=number]", form);
+
+  // preset samples - samples[i].values holds the composition dict
+  $$(".preset").forEach((btn,idx) => {
+    btn.addEventListener("click", () => {
+      const s = samples[idx];
+      if (!s || !s.values) return;
+      inputs.forEach(inp => {
+        const key = inp.name;
+        inp.value = s.values[key] ?? "";
+        inp.classList.remove("invalid","oor");
+        syncSliderFromBox(inp);
+        markOOR(inp);
+      });
+      errBox.innerHTML = "";
+    });
+  });
+
+  clearBtn.addEventListener("click", () => {
+    inputs.forEach(inp => {
+      inp.value = ""; inp.classList.remove("invalid","oor");
+      const sld = form.querySelector(`.slider[data-for="${inp.name}"]`);
+      if (sld) sld.value = sld.min;
+    });
+    errBox.innerHTML = ""; resBox.innerHTML = RESULT_EMPTY;
+    exportBtn.disabled = true; lastPred = null;
+  });
+
+  exportBtn.addEventListener("click", () => {
+    if (!lastPred) return;
+    const blob = new Blob([JSON.stringify(lastPred,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "prediction.json"; a.click(); URL.revokeObjectURL(url);
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.innerHTML = ""; inputs.forEach(i => i.classList.remove("invalid","oor"));
+    const payload = {};
+    let hasEmpty = false, hasInvalid = false;
+    inputs.forEach(inp => {
+      const v = inp.value.trim();
+      if (!v) { hasEmpty = true; inp.classList.add("invalid"); return; }
+      const num = parseFloat(v);
+      if (isNaN(num) || num < 0 || num > 100) { hasInvalid = true; inp.classList.add("invalid"); return; }
+      payload[inp.name] = num;
+    });
+    if (hasEmpty || hasInvalid) {
+      errBox.innerHTML = `<div class="alert err">All 14 elements required. Values must be 0–100 wt%.</div>`;
+      return;
+    }
+
+    const origTxt = predictBtn.innerHTML;
+    predictBtn.disabled = true;
+    predictBtn.innerHTML = `<span class="spinner"></span><span>Predicting...</span>`;
+
+    try {
+      const res = await apiPost("/api/predict", payload);
+      lastPred = res; exportBtn.disabled = false;
+      histAdd({ composition: payload, prediction: res });
+
+      // highlight out-of-range (dict keyed by feature name)
+      if (res.out_of_range && typeof res.out_of_range === "object") {
+        for (const feat of Object.keys(res.out_of_range)) {
+          const inp = form.querySelector(`input[name="${feat}"]`);
+          if (inp) inp.classList.add("oor");
+        }
+      }
+
+      // build tiles from predictions array, using real target ranges for bars
+      const tileColors = ["var(--c1)", "var(--c2)", "var(--c3)"];
+      const tilesHTML = res.predictions.map((p,i) => {
+        const tRange = targetRanges[p.key.replace("_"," ")] || {min:0, max:3000};
+        const barPct = Math.min(100, Math.max(0, (p.value - tRange.min) / (tRange.max - tRange.min) * 100));
+        return `
+          <div class="tile" style="--c:${tileColors[i]}">
+            <div class="t-top"><span class="t-label">${p.label}</span><span class="conf ${confClass(p.confidence_r2)}">${confLabel(p.confidence_r2)}</span></div>
+            <div class="t-value">${fmt(p.value,p.unit)} <span class="t-unit">${p.unit}</span></div>
+            <div class="t-bar"><i style="width:${barPct.toFixed(1)}%"></i></div>
+            <div class="t-range"><span>${fmt(tRange.min,"")}</span><span>${fmt(tRange.max,"")}</span></div>
+          </div>`;
+      }).join("");
+
+      const oorKeys = res.out_of_range ? Object.keys(res.out_of_range) : [];
+      const oorWarn = oorKeys.length ? `<div class="alert warn">⚠ Out-of-range elements: ${oorKeys.join(", ")}. Prediction may be less reliable.</div>` : "";
+      const clSize = clusterSizes ? clusterSizes[res.cluster] || "?" : "?";
+      const modelNames = res.selected_model ? Object.values(res.selected_model).join(" · ") : res.predictions.map(p => p.model).join(" · ");
+
+      resBox.innerHTML = `
+        <div class="cluster-badge"><span class="dot"></span>Cluster ${res.cluster}</div>
+        <p class="route-note">Input routed to <b>cluster ${res.cluster}</b> specialist. Models trained on ${clSize} similar samples.</p>
+        <div class="tiles">${tilesHTML}</div>
+        ${oorWarn}
+        <p class="model-note">Models: ${modelNames}</p>
+      `;
+    } catch(err) {
+      errBox.innerHTML = `<div class="alert err"><strong>Prediction failed:</strong> ${err.message}</div>`;
+    } finally {
+      predictBtn.disabled = false;
+      predictBtn.innerHTML = origTxt;
+    }
+  });
+})();
+  </script>
+</body>
+</html>

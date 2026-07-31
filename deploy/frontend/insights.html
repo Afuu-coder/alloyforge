@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Insights — AlloyForge</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body data-page="insights.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap section">
+      <div class="page-head">
+        <h1>Model insights</h1>
+        <p>Cross-validated performance metrics and feature importance rankings from the trained cluster-wise models.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cross-validated R² by property</h2>
+          <p class="sub">5-fold CV performance (honest out-of-sample metrics)</p>
+          <div id="cvChart"></div>
+        </div>
+
+        <div class="card">
+          <h2>Feature importance</h2>
+          <p class="sub">Top features by permutation importance</p>
+          <div class="seg-toggle" id="targetToggle"></div>
+          <div id="importanceChart" style="margin-top:18px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Per-cluster performance</h2>
+        <p class="sub">Cross-validated R² for each cluster specialist</p>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Cluster</th>
+              <th>Samples</th>
+              <th class="num">Yield R²</th>
+              <th class="num">Tensile R²</th>
+              <th class="num">Elongation R²</th>
+              <th class="num">Average R²</th>
+            </tr>
+          </thead>
+          <tbody id="clusterPerfTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+"use strict";
+(async function() {
+  try {
+    const metrics = await apiGet("/api/metrics");
+    const overallCV = metrics.overall_cv || {};
+    const perClusterCV = metrics.per_cluster_cv || {};
+    const featureImportances = metrics.feature_importances || {};
+    const sizes = metrics.cluster_sizes || {};
+    const targetLabels = metrics.target_labels || [];
+
+    // CV R² bar chart (overall)
+    const cvBox = $("#cvChart");
+    const targets = ["yield strength", "tensile strength", "elongation"];
+    const cvHTML = targets.map((t,i) => {
+      const cv = overallCV[t] || {};
+      const r2 = cv.r2_mean != null ? cv.r2_mean : 0;
+      const label = targetLabels.find(tl => tl.raw === t)?.label || t;
+      return `
+        <div class="hbar">
+          <div class="lbl">${label}</div>
+          <div class="track"><i style="width:${(r2*100).toFixed(1)}%;--c:${TARGET_COLORS[t.replace(" ","_")]}"></i></div>
+          <div class="val">${pct(r2)}</div>
+        </div>`;
+    }).join("");
+    cvBox.innerHTML = `<div class="hbars">${cvHTML}</div>`;
+
+    // Feature importance (aggregated across clusters, per target, toggle)
+    const targetToggle = $("#targetToggle");
+    const impChart = $("#importanceChart");
+    targets.forEach((t,i) => {
+      const btn = document.createElement("button");
+      btn.textContent = targetLabels.find(tl => tl.raw === t)?.label || t;
+      btn.className = i === 0 ? "on" : "";
+      btn.dataset.target = t;
+      targetToggle.appendChild(btn);
+    });
+    function renderImportance(target) {
+      // aggregate importances across all clusters for this target
+      const agg = {};
+      for (let c = 0; c < 5; c++) {
+        const clFI = featureImportances[c] || {};
+        const tgtList = clFI[target] || [];
+        tgtList.forEach(x => {
+          agg[x.feature] = (agg[x.feature] || 0) + x.importance;
+        });
+      }
+      const imp = Object.entries(agg).map(([feature, importance]) => ({feature, importance}))
+        .sort((a,b) => b.importance - a.importance).slice(0,10);
+      if (!imp.length) { impChart.innerHTML = `<p style="color:var(--text-muted);font-size:13px">No importance data available.</p>`; return; }
+      const maxVal = Math.max(...imp.map(x => x.importance), 0.01);
+      const html = imp.map(x => {
+        const feat = FEATURES.find(f => f.key === x.feature);
+        const lbl = feat ? `${feat.symbol} ${feat.name}` : x.feature;
+        return `
+          <div class="hbar">
+            <div class="lbl">${lbl}</div>
+            <div class="track"><i style="width:${(x.importance/maxVal*100).toFixed(1)}%;--c:${TARGET_COLORS[target.replace(" ","_")]}"></i></div>
+            <div class="val">${x.importance.toFixed(3)}</div>
+          </div>`;
+      }).join("");
+      impChart.innerHTML = `<div class="hbars">${html}</div>`;
+    }
+    renderImportance(targets[0]);
+    $$("button", targetToggle).forEach(btn => {
+      btn.addEventListener("click", () => {
+        $$("button", targetToggle).forEach(b => b.classList.remove("on"));
+        btn.classList.add("on");
+        renderImportance(btn.dataset.target);
+      });
+    });
+
+    // Per-cluster CV table
+    const tbody = $("#clusterPerfTable");
+    for (let c = 0; c < 5; c++) {
+      const row = document.createElement("tr");
+      const clCV = perClusterCV[c] || {};
+      const r2s = targets.map(t => {
+        const r2 = clCV[t]?.r2_mean;
+        return r2 != null ? r2 : null;
+      });
+      const avg = r2s.every(v => v != null) ? (r2s.reduce((a,b)=>a+b,0)/3) : null;
+      row.innerHTML = `
+        <td><span class="pill">Cluster ${c}</span></td>
+        <td>${sizes[c] || "—"}</td>
+        <td class="num">${r2s[0] != null ? pct(r2s[0]) : "—"}</td>
+        <td class="num">${r2s[1] != null ? pct(r2s[1]) : "—"}</td>
+        <td class="num">${r2s[2] != null ? pct(r2s[2]) : "—"}</td>
+        <td class="num">${avg != null ? pct(avg) : "—"}</td>
+      `;
+      tbody.appendChild(row);
+    }
+  } catch(e) {
+    console.warn("Failed to load metrics:", e);
+  }
+})();
+  </script>
+</body>
+</html>
