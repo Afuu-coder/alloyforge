@@ -16,6 +16,8 @@ A machine-learning system that routes a 14-element alloy composition to a **spec
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**🌐 Live demo: [alloyforge.vercel.app](https://alloyforge.vercel.app)** · API: [alloyforge-api.onrender.com](https://alloyforge-api.onrender.com)
+
 **[Overview](#-what-it-does) · [The Science](#-the-science) · [Pipeline](#-the-inference-pipeline) · [Performance](#-model-performance) · [Web App](#-the-web-app) · [Quickstart](#-quickstart) · [API](#-api-reference) · [Deploy](#-deployment)**
 
 </div>
