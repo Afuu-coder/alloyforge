@@ -12,9 +12,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# App source + model bundle.
+# App source + model bundle + data files (metrics/ranges/samples power the
+# Insights, How-it-works, and preset features — the app is degraded without them).
 COPY predict.py app.py ./
 COPY steel_model_bundle.joblib ./
+COPY metadata.json metrics.json ranges.json samples.json ./
 COPY frontend ./frontend
 
 ENV MODEL_BUNDLE_PATH=/app/steel_model_bundle.joblib \
