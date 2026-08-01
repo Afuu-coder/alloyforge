@@ -139,7 +139,8 @@ def do_predict(req: CompositionRequest):
 
 
 # Pages served at clean URLs. Both "/" and "/index.html" map to the predictor.
-_PAGES = {"index.html", "models.html", "insights.html", "history.html", "about.html"}
+_PAGES = {"index.html", "models.html", "insights.html", "docs.html",
+          "notebook.html", "history.html", "about.html"}
 
 
 def _serve_page(name: str) -> FileResponse:

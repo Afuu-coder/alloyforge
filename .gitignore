@@ -54,3 +54,12 @@ model_nsg_final_executed.ipynb
 # The rule below force-keeps it even if a broad pattern above matched.
 # ============================================================
 !deploy/steel_model_bundle.joblib
+
+# ============================================================
+# Docs section assets: curated notebook figures (WebP) + the rendered
+# notebook page ship with the app. Force-keep them so the lean-repo image
+# patterns above (*.png, *.ipynb) can never strip the deployed Docs page.
+# ============================================================
+!deploy/frontend/assets/docs/
+!deploy/frontend/assets/docs/**
+!deploy/frontend/notebook.html

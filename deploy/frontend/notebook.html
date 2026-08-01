@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Full notebook — AlloyForge</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <style>
+    .nb-frame-wrap {
+      border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; background: #fff; box-shadow: var(--shadow);
+      height: calc(100vh - 240px); min-height: 520px;
+    }
+    .nb-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .nb-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; margin: 0 0 16px;
+    }
+    .nb-bar .btn { white-space: nowrap; }
+  </style>
+</head>
+<body data-page="notebook.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap section">
+      <div class="page-head">
+        <p class="eyebrow">Everything, unabridged</p>
+        <h1>The full research notebook</h1>
+        <p>The complete executed notebook — every cell, output, and table from data
+           loading through clustering, NSGA-II model selection, SHAP, and export.
+           Rendered read-only below.</p>
+      </div>
+
+      <div class="nb-bar">
+        <a class="btn btn-ghost" href="docs.html">← Back to methodology</a>
+        <a class="btn btn-primary" href="assets/docs/notebook-full.html" target="_blank" rel="noopener">
+          Open in new tab ↗
+        </a>
+      </div>
+
+      <div class="nb-frame-wrap">
+        <iframe src="assets/docs/notebook-full.html"
+                title="Full research notebook" loading="lazy"></iframe>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+</body>
+</html>

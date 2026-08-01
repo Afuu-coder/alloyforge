@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Docs — AlloyForge</title>
+  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="stylesheet" href="assets/docs.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+</head>
+<body data-page="docs.html">
+  <header id="nav"></header>
+
+  <main>
+    <div class="wrap section">
+      <div class="page-head">
+        <p class="eyebrow">Methodology · from scratch</p>
+        <h1>How AlloyForge was built</h1>
+        <p>The full research pipeline behind the predictor — from 312 raw steel samples,
+           through composition clustering and NSGA-II model selection, to the SHAP
+           explanations and cross-validated performance that back every number the app shows.
+           Click any figure to zoom.</p>
+      </div>
+
+      <!-- pipeline overview strip -->
+      <div class="doc-flow" aria-hidden="true">
+        <span class="doc-flow-step">Dataset</span><i>→</i>
+        <span class="doc-flow-step">Cluster</span><i>→</i>
+        <span class="doc-flow-step">Select model</span><i>→</i>
+        <span class="doc-flow-step">Explain</span><i>→</i>
+        <span class="doc-flow-step">Validate</span>
+      </div>
+
+      <!-- ============ STAGE 1 ============ -->
+      <section class="doc-stage card">
+        <div class="doc-stage-head">
+          <div class="step-num">1</div>
+          <div>
+            <p class="eyebrow">The data</p>
+            <h2>312 ultra-high-strength steels</h2>
+          </div>
+        </div>
+        <p>Every sample records the weight-percent of <b>14 alloying elements</b>
+           (Fe, C, Mn, Si, Cr, Ni, Mo, V, N, Nb, Co, W, Al, Ti) and three measured
+           mechanical properties — yield strength (1006–2510&nbsp;MPa),
+           tensile strength (1019–2570&nbsp;MPa) and elongation (2–35&nbsp;%).
+           Missing elongation values were imputed and the imputation audited before use.</p>
+
+        <div class="doc-stats">
+          <div class="stat"><span class="stat-num">312</span><span class="stat-lbl">samples</span></div>
+          <div class="stat"><span class="stat-num">14</span><span class="stat-lbl">input elements</span></div>
+          <div class="stat"><span class="stat-num">3</span><span class="stat-lbl">target properties</span></div>
+          <div class="stat"><span class="stat-num">5</span><span class="stat-lbl">alloy families</span></div>
+        </div>
+      </section>
+
+      <!-- ============ STAGE 2 ============ -->
+      <section class="doc-stage card">
+        <div class="doc-stage-head">
+          <div class="step-num">2</div>
+          <div>
+            <p class="eyebrow">Partitioning composition space</p>
+            <h2>Clustering into 5 alloy families</h2>
+          </div>
+        </div>
+        <p>Features are MinMax-scaled to <code>[0, 1]</code>, then <b>K-Means (k&nbsp;=&nbsp;5)</b>
+           groups the steels by composition similarity. Each cluster becomes a distinct
+           alloy family — tempered martensite, precipitation-strengthened, maraging-type,
+           and two smaller specialty families — with its own structure–property physics.
+           A single global model can't serve all five; each gets dedicated specialists.</p>
+
+        <figure class="doc-fig">
+          <img loading="lazy" src="assets/docs/2-selected-models.webp"
+               alt="Selected model per cluster and target" />
+          <figcaption>The winning algorithm for each cluster × target. Different families
+            genuinely prefer different regressors — that is the point of clustering first.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ STAGE 3 ============ -->
+      <section class="doc-stage card">
+        <div class="doc-stage-head">
+          <div class="step-num">3</div>
+          <div>
+            <p class="eyebrow">Multi-objective optimization</p>
+            <h2>NSGA-II picks the best model per cluster</h2>
+          </div>
+        </div>
+        <p>For each of the 15 cluster × target combinations, an <b>NSGA-II genetic
+           optimizer</b> searches a candidate pool — Ridge, SVR, AdaBoost, ExtraTrees,
+           XGBoost, Huber, SGD — and converges on the Pareto-optimal choice, trading
+           accuracy against complexity. The 3-objective front below shows that
+           trade-off surface; each point is a candidate configuration.</p>
+
+        <div class="doc-fig-row">
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/2-pareto-3d.webp"
+                 alt="Three-objective Pareto front" />
+            <figcaption>The 3-objective Pareto front NSGA-II explores.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/6-pareto-2d.webp"
+                 alt="2D projections of the Pareto front" />
+            <figcaption>2D projections make the accuracy/complexity trade-offs legible.</figcaption>
+          </figure>
+        </div>
+
+        <figure class="doc-fig">
+          <img loading="lazy" src="assets/docs/6-selection-freq.webp"
+               alt="Model selection frequency across runs" />
+          <figcaption>How often each algorithm was selected across all clusters and targets.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ============ STAGE 4 ============ -->
+      <section class="doc-stage card">
+        <div class="doc-stage-head">
+          <div class="step-num">4</div>
+          <div>
+            <p class="eyebrow">Interpretability</p>
+            <h2>SHAP — what drives each prediction</h2>
+          </div>
+        </div>
+        <p>Every selected model is explained with <b>SHAP</b>, revealing which elements
+           drive each property within each family. This is where the "cluster character"
+           descriptions come from: cluster 1's yield strength is overwhelmingly driven by
+           <b>Al</b>, while cluster 4's is driven by <b>C</b>. The global summary aggregates
+           these across all clusters and outputs.</p>
+
+        <div class="doc-fig-row">
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/4-shap-c1-yield.webp"
+                 alt="SHAP summary for cluster 1 yield strength" />
+            <figcaption>Cluster 1 (n=103), yield strength — ExtraTrees model. Aluminium dominates.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/4-shap-global.webp"
+                 alt="Global SHAP summary across all clusters and outputs" />
+            <figcaption>Global SHAP importance, pooled across every cluster and target.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ STAGE 5 ============ -->
+      <section class="doc-stage card">
+        <div class="doc-stage-head">
+          <div class="step-num">5</div>
+          <div>
+            <p class="eyebrow">Honest performance</p>
+            <h2>Cross-validated accuracy</h2>
+          </div>
+        </div>
+        <p>All headline metrics are <b>5-fold cross-validated</b> — the honest,
+           out-of-sample estimate the app reports as confidence. Pooled across clusters,
+           CV R² lands at 0.90 (yield), 0.93 (tensile) and 0.84 (elongation). The
+           actual-vs-predicted grid shows the fit per cluster and target; tight diagonals
+           are good, scatter is where the model is weaker (the small clusters 3 and 4).</p>
+
+        <figure class="doc-fig doc-fig-wide">
+          <img loading="lazy" src="assets/docs/5-actual-vs-pred-grid.webp"
+               alt="Actual vs predicted across five clusters and three outputs" />
+          <figcaption>Actual vs predicted — 5 clusters × 3 targets. Points on the diagonal are perfect predictions.</figcaption>
+        </figure>
+
+        <div class="doc-fig-row">
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/5-actual-vs-pred-yield.webp"
+                 alt="Actual vs predicted yield strength" />
+            <figcaption>Yield strength, pooled — actual vs predicted.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/1-cluster-r2.webp"
+                 alt="Cluster-wise R squared" />
+            <figcaption>Per-cluster CV R². Large clusters generalize; tiny ones (3, 4) overfit.</figcaption>
+          </figure>
+        </div>
+
+        <div class="doc-fig-row">
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/3-all-r2.webp"
+                 alt="All clusters selected-model R squared" />
+            <figcaption>Selected-model R² across every cluster.</figcaption>
+          </figure>
+          <figure class="doc-fig">
+            <img loading="lazy" src="assets/docs/3-cluster1-top3.webp"
+                 alt="Cluster 1 top three models by R squared" />
+            <figcaption>Cluster 1 — the top three candidate models compared.</figcaption>
+          </figure>
+        </div>
+
+        <div class="doc-callout">
+          <b>Read the per-cluster numbers honestly.</b> Clusters 3 (n=28) and 4 (n=20)
+          have negative CV R² — the classic small-sample overfit signature. Predictions
+          routed there are ballpark estimates, not design guarantees. The app surfaces
+          this through the per-property confidence badge.
+        </div>
+      </section>
+
+      <!-- ============ FULL NOTEBOOK ============ -->
+      <section class="doc-stage card doc-notebook">
+        <div class="doc-stage-head">
+          <div class="step-num">✦</div>
+          <div>
+            <p class="eyebrow">Everything, unabridged</p>
+            <h2>Read the full notebook</h2>
+          </div>
+        </div>
+        <p>The curated story above is a tour. The complete research notebook — every cell,
+           output, plot, and table, from data loading through export — is available as a
+           standalone page. This is the exact record the model was built from.</p>
+        <a class="btn btn-primary" href="notebook.html" target="_blank" rel="noopener">
+          Open the full notebook →
+        </a>
+      </section>
+
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <!-- lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Figure viewer" hidden>
+    <button class="lightbox-close" id="lbClose" aria-label="Close">&times;</button>
+    <img id="lbImg" src="" alt="" />
+    <div class="lightbox-cap" id="lbCap"></div>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    // Lightbox: click any figure image to zoom.
+    (function () {
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbCap = document.getElementById("lbCap");
+      function open(src, alt, cap) {
+        lbImg.src = src; lbImg.alt = alt || "";
+        lbCap.textContent = cap || "";
+        lb.hidden = false; document.body.style.overflow = "hidden";
+      }
+      function close() {
+        lb.hidden = true; lbImg.src = ""; document.body.style.overflow = "";
+      }
+      document.querySelectorAll(".doc-fig img").forEach((img) => {
+        img.addEventListener("click", () => {
+          const cap = img.closest("figure")?.querySelector("figcaption")?.textContent || "";
+          open(img.currentSrc || img.src, img.alt, cap);
+        });
+      });
+      document.getElementById("lbClose").addEventListener("click", close);
+      lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !lb.hidden) close(); });
+    })();
+  </script>
+</body>
+</html>

@@ -153,6 +153,7 @@ A polished, **zero-build-step** frontend (vanilla HTML/CSS/JS — no framework, 
 | **Predictor** | 14 synced slider + number inputs, 6 real-alloy presets (9Cr–1Mo, 18Ni–300, 304 stainless, M50 tool, 4340, A-286), live out-of-range highlighting, animated result tiles with confidence badges and range bars |
 | **How it works** | The two-stage pipeline visualized; the per-cluster model-selection table |
 | **Insights** | Cross-validated R² charts and permutation feature-importance rankings, toggleable per target |
+| **Docs** | The full research pipeline told as a 6-stage visual story — dataset → clustering → NSGA-II selection → SHAP → cross-validated performance — with curated notebook figures (WebP, lazy-loaded, click-to-zoom lightbox), plus a link to the complete executed notebook rendered as HTML |
 | **History & Compare** | Every prediction stored in `localStorage`; select any two to compare side-by-side; export to CSV/JSON |
 | **About** | Dataset, methodology, limitations, and stack |
 
@@ -186,8 +187,9 @@ The frontend talks to the API through a single hook — `window.API_BASE` in [`a
 │   ├── requirements.txt         ← pinned deps (must match the bundle)
 │   ├── Dockerfile               ← container build
 │   └── frontend/                ← the web app
-│       ├── index.html · models.html · insights.html · history.html · about.html
-│       └── assets/  app.css · common.js · config.js · favicon.svg
+│       ├── index.html · models.html · insights.html · docs.html · notebook.html · history.html · about.html
+│       └── assets/  app.css · common.js · docs.css · config.js · favicon.svg
+│                    docs/  ← curated notebook figures (WebP) + rendered notebook
 │
 └── (SHAP plots, Pareto fronts, per-cluster CSVs — research artifacts)
 ```

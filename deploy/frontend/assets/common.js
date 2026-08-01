@@ -63,6 +63,7 @@ const NAV_LINKS = [
   { href: "index.html",    label: "Predictor" },
   { href: "models.html",   label: "How it works" },
   { href: "insights.html", label: "Insights" },
+  { href: "docs.html",     label: "Docs" },
   { href: "history.html",  label: "History" },
   { href: "about.html",    label: "About" },
 ];
